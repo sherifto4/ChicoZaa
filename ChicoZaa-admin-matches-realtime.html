@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#09090d">
+    <title>إدارة مشاهدة بلا حدود</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #fff;
+            margin: 0;
+            padding: 0;
+            color: #000;
+            direction: rtl;
+            overflow-x: hidden;
+        }
+        .header {
+            background: #fff;
+            padding: 10px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            margin: 0;
+            font-size: 1.8em;
+            color: #4CAF50;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 10px auto;
+            padding: 10px;
+        }
+        .tabs {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 10px;
+        }
+        .tab {
+            background: #fff;
+            color: #000;
+            padding: 10px 20px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 0 5px;
+            transition: background 0.2s;
+        }
+        .tab.active {
+            background: #007bff;
+            color: #fff;
+        }
+        .tab:hover {
+            background: #e0e0e0;
+        }
+        .section {
+            display: none;
+            padding: 10px;
+        }
+        .section.active {
+            display: block;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            background: #fff;
+            color: #000;
+            font-size: 1em;
+            box-sizing: border-box;
+        }
+        textarea {
+            height: 100px;
+            resize: vertical;
+        }
+        button {
+            background: #007bff;
+            color: #fff;
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .delete-btn, .cancel-btn {
+            background: #ff4444;
+        }
+        .delete-btn:hover, .cancel-btn:hover {
+            background: #cc0000;
+        }
+        .edit-btn {
+            background: #4CAF50;
+        }
+        .edit-btn:hover {
+            background: #388E3C;
+        }
+        .list {
+            margin-top: 20px;
+        }
+        .list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fff;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            margin-bottom: 10px;
+        }
+        .error {
+            color: #ff4444;
+            text-align: center;
+            margin: 10px 0;
+        }
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .filter-group select {
+            width: auto;
+            min-width: 200px;
+        }
+
+        :root{color-scheme:dark;--adm-bg:#090a0f;--adm-card:#171820;--adm-border:#ffffff16;--adm-red:#e50924}
+        body{background:radial-gradient(ellipse at 50% -20%,#3b101a 0%,#111018 42%,#08090d 78%);color:#f5f5f7;font-family:Tahoma,Arial,sans-serif}
+        .header{background:rgba(10,10,14,.9);border-bottom:1px solid var(--adm-border);box-shadow:0 10px 30px #0005}.header h1{color:#fff}.header h1 small{display:block;color:#e95a6b;font-size:11px;margin-top:5px}
+        .container{max-width:1080px;padding:14px}.admin-app{min-height:100vh}.admin-app[hidden]{display:none}
+        .tabs{gap:7px;flex-wrap:wrap;justify-content:flex-start}.tab{background:#171820;color:#ddd;border:1px solid var(--adm-border);border-radius:12px;margin:0;flex:1;min-width:130px;text-align:center}.tab.active{background:linear-gradient(100deg,#e50924,#a90d27);color:white;border-color:transparent}.tab:hover{background:#292a34}
+        .section{background:linear-gradient(145deg,#191a23,#111219);border:1px solid var(--adm-border);border-radius:18px;margin-top:12px;padding:18px;box-shadow:0 12px 34px #0005}.section h2{border-right:3px solid var(--adm-red);padding-right:10px}
+        label{color:#d8d8de}input,select,textarea{background:#0e0f15;color:#fff;border:1px solid #ffffff20;border-radius:11px;padding:12px}input:focus,select:focus,textarea:focus{outline:1px solid #e50924;border-color:#e50924}
+        button{background:linear-gradient(90deg,#e50924,#a90d27);color:#fff;border-radius:10px;padding:10px 16px;font-weight:700}.edit-btn{background:#276d50}.delete-btn,.cancel-btn{background:#a82032}
+        .list-item{background:#101117;color:#fff;border:1px solid var(--adm-border);border-radius:12px;gap:12px;flex-wrap:wrap}.list-item span{color:#fff}.error{background:#34131b;border:1px solid #8d2839;border-radius:10px;padding:10px;color:#ffb7c0}
+        .filter-group{flex-wrap:wrap}.admin-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#171820;border:1px solid var(--adm-border);border-radius:13px;padding:8px 12px;margin:12px 0;color:#bbb;font-size:12px}
+        .admin-login[hidden]{display:none!important}.admin-login{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;justify-content:center;align-items:stretch;padding:28px;max-width:420px;margin:auto;background:transparent}
+        .admin-login:before{content:"";position:fixed;inset:0;background:radial-gradient(circle at 50% 35%,#37111b,#111018 48%,#07080c);z-index:-1}
+        .login-emblem{width:66px;height:66px;border-radius:22px;background:linear-gradient(145deg,#ff4055,#8e061a);display:grid;place-items:center;font-size:36px;font-weight:900;margin:0 auto 18px;box-shadow:0 12px 35px #e5092444}
+        .login-eyebrow{text-align:center;color:#f05b70;font-size:10px;letter-spacing:2px}.admin-login h2{text-align:center;font-size:27px;margin:6px 0}.login-note{text-align:center;color:#aaa;font-size:12px;margin-bottom:25px}
+        .admin-login form{background:#171820;border:1px solid var(--adm-border);border-radius:20px;padding:20px;box-shadow:0 18px 55px #0008}.admin-login form label{margin:8px 0}.admin-login form input{margin-bottom:12px}.login-submit{width:100%;margin:14px 0 0;padding:13px}.login-message{color:#ff9baa;text-align:center;min-height:20px;font-size:12px}.login-footnote{color:#777;text-align:center;line-height:1.8;margin-top:16px}
+        @media(max-width:600px){.section{padding:13px}.tabs .tab{min-width:calc(50% - 8px);font-size:12px;padding:11px 6px}.list-item{align-items:flex-start}.admin-toolbar{font-size:11px}}
+
+    
+
+/* ===== V2 admin refinement (append-only; authentication and CRUD retained) ===== */
+body{background:
+ radial-gradient(ellipse at 50% -18%,rgba(229,9,36,.2),transparent 45%),
+ linear-gradient(180deg,#090a10,#0b0c12 55%,#08090d)}
+.header{position:sticky;top:0;z-index:20;background:rgba(10,10,14,.88);backdrop-filter:blur(16px)}
+.header h1{letter-spacing:-.4px}
+.admin-toolbar{position:sticky;top:74px;z-index:15;backdrop-filter:blur(14px);box-shadow:0 8px 25px #0003}
+.tab{transition:transform .18s,border-color .18s,background .18s}
+.tab:active,button:active{transform:scale(.98)}
+.section{box-shadow:0 16px 38px #0005}
+.section h2{font-size:19px}
+input,select,textarea{transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px #e509241b}
+button{transition:filter .18s,transform .18s,box-shadow .18s}
+button:hover{filter:brightness(1.12);box-shadow:0 6px 18px #e5092422}
+.list-item{transition:border-color .2s,transform .2s}
+.list-item:hover{border-color:#e5092455}
+.admin-login form{box-shadow:0 22px 65px #0009;border-color:#ffffff20}
+.login-emblem{animation:adminEmblemIn .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes adminEmblemIn{from{opacity:0;transform:translateY(12px) scale(.82)}to{opacity:1;transform:none}}
+@media(max-width:600px){
+ .admin-toolbar{top:65px}
+ .admin-login{padding:20px}
+ .admin-login form{padding:17px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+</style>
+</head>
+<body>
+    <section id="adminLogin" class="admin-login">
+        <div class="login-emblem">م</div>
+        <p class="login-eyebrow">SECURE ADMIN ACCESS</p>
+        <h2>دخول الإدارة</h2>
+        <p class="login-note">هذه المنطقة مخصصة لمالك التطبيق فقط</p>
+        <form id="adminLoginForm">
+            <label for="adminEmail">البريد الإلكتروني</label>
+            <input id="adminEmail" type="email" autocomplete="username" required placeholder="admin@example.com">
+            <label for="adminPassword">كلمة المرور</label>
+            <input id="adminPassword" type="password" autocomplete="current-password" required placeholder="كلمة مرور حسابك">
+            <button class="login-submit" type="submit">تسجيل الدخول الآمن</button>
+        </form>
+        <p id="loginMessage" class="login-message" role="status"></p>
+        <small class="login-footnote">لا تنشئ حسابًا من هذه الصفحة. الحساب يُنشأ من Supabase Dashboard ← Authentication.</small>
+    </section>
+    <div id="adminApp" class="admin-app" hidden>
+    <div class="header">
+        <h1>مشاهدة بلا حدود <small>مركز الإدارة</small></h1>
+    </div>
+    <div class="container">
+        <div class="admin-toolbar">
+            <span id="signedInAs">جلسة الإدارة محمية</span>
+            <button type="button" onclick="adminSignOut()">تسجيل الخروج</button>
+        </div>
+        <div class="tabs">
+            <div class="tab active" onclick="showAdminTab('categories')">إدارة الأقسام</div>
+            <div class="tab" onclick="showAdminTab('channels')">إدارة القنوات</div>
+            <div class="tab" onclick="showAdminTab('matches')">إدارة المباريات</div>
+            <div class="tab" onclick="showAdminTab('news')">إدارة الأخبار</div>
+        </div>
+        <div class="section active" id="categoriesSection">
+            <h2>إدارة الأقسام</h2>
+            <div class="form-group">
+                <label for="categoryName">اسم القسم</label>
+                <input type="text" id="categoryName" placeholder="أدخل اسم القسم">
+            </div>
+            <div class="form-group">
+                <label for="categoryImage">رابط صورة القسم</label>
+                <input type="url" id="categoryImage" placeholder="أدخل رابط الصورة">
+            </div>
+            <button onclick="addOrUpdateCategory()">إضافة/تحديث القسم</button>
+            <button class="cancel-btn" onclick="resetCategoryForm()" style="display: none;" id="categoryCancelBtn">إلغاء</button>
+            <div class="list" id="categoriesList"></div>
+        </div>
+        <div class="section" id="channelsSection">
+            <h2>إدارة القنوات</h2>
+            <div class="filter-group">
+                <label for="channelCategoryFilter">تصفية حسب القسم</label>
+                <select id="channelCategoryFilter" onchange="loadChannels()">
+                    <option value="">جميع الأقسام</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="channelCategory">القسم</label>
+                <select id="channelCategory">
+                    <option value="">اختر قسم</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="channelName">اسم القناة</label>
+                <input type="text" id="channelName" placeholder="أدخل اسم القناة">
+            </div>
+            <div class="form-group">
+                <label for="channelLogo">رابط شعار القناة</label>
+                <input type="url" id="channelLogo" placeholder="أدخل رابط الشعار">
+            </div>
+            <div class="form-group">
+                <label for="channelUrl">رابط السيرفر الأساسي</label>
+                <input type="url" id="channelUrl" placeholder="أدخل رابط السيرفر">
+            </div>
+            <div class="form-group">
+                <label for="channelHdUrl">رابط سيرفر HD</label>
+                <input type="url" id="channelHdUrl" placeholder="أدخل رابط HD (اختياري)">
+            </div>
+            <div class="form-group">
+                <label for="channelSdUrl">رابط سيرفر SD</label>
+                <input type="url" id="channelSdUrl" placeholder="أدخل رابط SD (اختياري)">
+            </div>
+            <div class="form-group">
+                <label for="channelLowUrl">رابط سيرفر Low</label>
+                <input type="url" id="channelLowUrl" placeholder="أدخل رابط Low (اختياري)">
+            </div>
+            <div class="form-group">
+                <label for="channelBackup1Url">رابط سيرفر احتياطي 1</label>
+                <input type="url" id="channelBackup1Url" placeholder="أدخل رابط احتياطي 1 (اختياري)">
+            </div>
+            <div class="form-group">
+                <label for="channelBackup2Url">رابط سيرفر احتياطي 2</label>
+                <input type="url" id="channelBackup2Url" placeholder="أدخل رابط احتياطي 2 (اختياري)">
+            </div>
+            <button onclick="addOrUpdateChannel()">إضافة/تحديث القناة</button>
+            <button class="cancel-btn" onclick="resetChannelForm()" style="display: none;" id="channelCancelBtn">إلغاء</button>
+            <div class="list" id="channelsList"></div>
+        </div>
+        <div class="section" id="matchesSection">
+            <h2>إدارة المباريات</h2>
+            <div class="form-group">
+                <label for="matchName">اسم المباراة</label>
+                <input type="text" id="matchName" placeholder="أدخل اسم المباراة (مثل برشلونة ضد ريال مدريد)">
+            </div>
+            <div class="form-group">
+                <label for="matchTime">وقت المباراة</label>
+                <input type="datetime-local" id="matchTime">
+            </div>
+            <div class="form-group">
+                <label for="matchDuration">مدة المباراة بالدقائق</label>
+                <input type="number" id="matchDuration" min="1" max="300" value="120">
+            </div>
+            <div class="form-group">
+                <label for="matchCompetition">البطولة</label>
+                <input type="text" id="matchCompetition" placeholder="اسم البطولة (اختياري)">
+            </div>
+            <div class="form-group">
+                <label for="matchChannelName">القناة الناقلة</label>
+                <input type="text" id="matchChannelName" placeholder="اسم القناة (اختياري)">
+            </div>
+            <div class="form-group">
+                <label for="matchCommentator">المعلق</label>
+                <input type="text" id="matchCommentator" placeholder="اسم المعلق (اختياري)">
+            </div>
+            <div class="form-group">
+                <label for="team1Logo">رابط شعار الفريق الأول</label>
+                <input type="url" id="team1Logo" placeholder="أدخل رابط الشعار (اختياري)">
+            </div>
+            <div class="form-group">
+                <label for="team2Logo">رابط شعار الفريق الثاني</label>
+                <input type="url" id="team2Logo" placeholder="أدخل رابط الشعار (اختياري)">
+            </div>
+            <div class="form-group">
+                <label for="matchUrl">رابط السيرفر الأساسي</label>
+                <input type="url" id="matchUrl" placeholder="أدخل رابط السيرفر">
+            </div>
+            <div class="form-group">
+                <label for="matchHdUrl">رابط سيرفر HD</label>
+                <input type="url" id="matchHdUrl" placeholder="أدخل رابط HD (اختياري)">
+            </div>
+            <div class="form-group">
+                <label for="matchSdUrl">رابط سيرفر SD</label>
+                <input type="url" id="matchSdUrl" placeholder="أدخل رابط SD (اختياري)">
+            </div>
+            <div class="form-group">
+                <label for="matchLowUrl">رابط سيرفر Low</label>
+                <input type="url" id="matchLowUrl" placeholder="أدخل رابط Low (اختياري)">
+            </div>
+            <div class="form-group">
+                <label for="matchBackup1Url">رابط سيرفر احتياطي 1</label>
+                <input type="url" id="matchBackup1Url" placeholder="أدخل رابط احتياطي 1 (اختياري)">
+            </div>
+            <div class="form-group">
+                <label for="matchBackup2Url">رابط سيرفر احتياطي 2</label>
+                <input type="url" id="matchBackup2Url" placeholder="أدخل رابط احتياطي 2 (اختياري)">
+            </div>
+            <button onclick="addOrUpdateMatch()">إضافة/تحديث المباراة</button>
+            <button class="cancel-btn" onclick="resetMatchForm()" style="display: none;" id="matchCancelBtn">إلغاء</button>
+            <div class="list" id="matchesList"></div>
+        </div>
+        <div class="section" id="newsSection">
+            <h2>إدارة الأخبار</h2>
+            <div class="form-group">
+                <label for="newsTitle">عنوان الخبر</label>
+                <input type="text" id="newsTitle" placeholder="أدخل عنوان الخبر">
+            </div>
+            <div class="form-group">
+                <label for="newsContent">نص الخبر</label>
+                <textarea id="newsContent" placeholder="أدخل نص الخبر"></textarea>
+            </div>
+            <div class="form-group">
+                <label for="newsImage">رابط صورة الخبر</label>
+                <input type="url" id="newsImage" placeholder="أدخل رابط الصورة">
+            </div>
+            <button onclick="addOrUpdateNews()">إضافة/تحديث الخبر</button>
+            <button class="cancel-btn" onclick="resetNewsForm()" style="display: none;" id="newsCancelBtn">إلغاء</button>
+            <div class="list" id="newsList"></div>
+        </div>
+    </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        // Supabase backend (المفتاح هنا عام وآمن؛ الحماية الحقيقية في RLS داخل قاعدة البيانات)
+        const SUPABASE_URL = 'https://xihdhhrmngeaqrpecido.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_Fugo9fuofHoGGsvGzLskNg_8maGDdtS';
+        const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        let editingCategoryKey = null;
+        let editingChannelKey = null;
+        let editingMatchKey = null;
+        let editingNewsKey = null;
+        let dashboardOpen = false;
+        let adminMatchesRealtime = null;
+
+        document.getElementById('adminLoginForm').addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const message = document.getElementById('loginMessage');
+            const email = document.getElementById('adminEmail').value.trim();
+            const password = document.getElementById('adminPassword').value;
+            message.textContent = 'جارٍ التحقق من بيانات الدخول...';
+            const { error } = await sb.auth.signInWithPassword({ email, password });
+            if (error) {
+                console.error(error);
+                message.textContent = /invalid login credentials/i.test(error.message)
+                    ? 'البريد الإلكتروني أو كلمة المرور غير صحيحة.'
+                    : 'تعذر تسجيل الدخول: ' + error.message;
+            }
+        });
+
+        // التحقق من الصلاحية يتم في قاعدة البيانات نفسها (جدول app_admins عبر is_app_admin)
+        async function isAdmin() {
+            const { data, error } = await sb.rpc('is_app_admin');
+            if (error) {
+                console.error(error);
+                return false;
+            }
+            return data === true;
+        }
+
+        sb.auth.onAuthStateChange((event, session) => {
+            // نؤجل الاستدعاءات داخل المستمع لتجنب تعارضات supabase-js
+            setTimeout(async () => {
+                if (event === 'SIGNED_OUT' || !session) {
+                    dashboardOpen = false;
+                    document.getElementById('adminLogin').hidden = false;
+                    document.getElementById('adminApp').hidden = true;
+                    return;
+                }
+                if (event !== 'SIGNED_IN' && event !== 'INITIAL_SESSION') return;
+                if (dashboardOpen) return;
+                if (await isAdmin()) {
+                    dashboardOpen = true;
+                    openAdminDashboard(session.user);
+                } else {
+                    await sb.auth.signOut();
+                    document.getElementById('loginMessage').textContent = 'هذا الحساب غير مصرح له بإدارة التطبيق.';
+                }
+            }, 0);
+        });
+
+        function openAdminDashboard(user) {
+            document.getElementById('adminLogin').hidden = true;
+            document.getElementById('adminApp').hidden = false;
+            document.getElementById('signedInAs').textContent = 'متصل: ' + (user.email || 'مالك التطبيق');
+            loadCategories();
+            loadChannels();
+            loadMatches();
+            loadNews();
+            populateCategoryDropdowns();
+            showAdminTab('categories');
+            startAdminMatchesRealtime();
+        }
+
+
+        function startAdminMatchesRealtime() {
+            if (adminMatchesRealtime) return;
+            adminMatchesRealtime = sb.channel('chicozaa-admin-matches-live')
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'matches' }, () => loadMatches())
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'match_stream_servers' }, () => loadMatches())
+                .subscribe(status => { if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') console.warn('Admin matches Realtime:', status); });
+        }
+
+        function showSuccess(message) {
+            let box = document.querySelector('.admin-success');
+            if (!box) { box = document.createElement('div'); box.className = 'admin-success'; box.style.cssText = 'background:#123b2b;border:1px solid #287a55;color:#baf3d2;border-radius:10px;padding:10px;margin:10px 0;text-align:center'; document.querySelector('.container').prepend(box); }
+            box.textContent = message;
+            clearTimeout(box._hideTimer);
+            box._hideTimer = setTimeout(() => box.remove(), 4000);
+        }
+
+        function showError(message) {
+            let errorDiv = document.querySelector('.error');
+            if (!errorDiv) {
+                errorDiv = document.createElement('div');
+                errorDiv.className = 'error';
+                document.querySelector('.container').prepend(errorDiv);
+            }
+            errorDiv.textContent = message;
+            setTimeout(() => errorDiv.remove(), 5000);
+        }
+
+        function formatTimeCET(date) {
+            const options = { timeZone: 'Africa/Algiers', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false };
+            const parts = new Intl.DateTimeFormat('en-US', options).formatToParts(date);
+            const year = parts.find(p => p.type === 'year').value;
+            const month = parts.find(p => p.type === 'month').value;
+            const day = parts.find(p => p.type === 'day').value;
+            const hour = parts.find(p => p.type === 'hour').value;
+            const minute = parts.find(p => p.type === 'minute').value;
+            const second = parts.find(p => p.type === 'second').value;
+            return `${year}-${month}-${day}T${hour}:${minute}:${second}+01:00`;
+        }
+
+        function displayTimeCET(isoString) {
+            const date = new Date(isoString);
+            const options = { timeZone: 'Africa/Algiers', hour: '2-digit', minute: '2-digit', hour12: true };
+            return date.toLocaleTimeString('ar-DZ', options) + ' CET';
+        }
+
+        function showAdminTab(tab) {
+            const sections = document.querySelectorAll('.section');
+            const tabs = document.querySelectorAll('.tab');
+
+            sections.forEach(section => section.classList.remove('active'));
+            tabs.forEach(t => t.classList.remove('active'));
+
+            document.getElementById(`${tab}Section`).classList.add('active');
+            document.querySelector(`.tab[onclick="showAdminTab('${tab}')"]`).classList.add('active');
+
+            if (tab === 'channels') {
+                loadChannels();
+            }
+        }
+
+
+        function editCategory(key, name, image) {
+            editingCategoryKey = key;
+            document.getElementById('categoryName').value = name;
+            document.getElementById('categoryImage').value = image;
+            document.getElementById('categoryCancelBtn').style.display = 'inline-block';
+            document.querySelector('#categoriesSection button[onclick="addOrUpdateCategory()"]').textContent = 'تحديث القسم';
+        }
+
+        function resetCategoryForm() {
+            editingCategoryKey = null;
+            document.getElementById('categoryName').value = '';
+            document.getElementById('categoryImage').value = '';
+            document.getElementById('categoryCancelBtn').style.display = 'none';
+            document.querySelector('#categoriesSection button[onclick="addOrUpdateCategory()"]').textContent = 'إضافة القسم';
+        }
+
+
+
+
+
+        function editChannel(key, data) {
+            editingChannelKey = key;
+            document.getElementById('channelCategory').value = data.category;
+            document.getElementById('channelName').value = data.name;
+            document.getElementById('channelLogo').value = data.logo;
+            document.getElementById('channelUrl').value = data.url;
+            document.getElementById('channelHdUrl').value = data.hd_url || '';
+            document.getElementById('channelSdUrl').value = data.sd_url || '';
+            document.getElementById('channelLowUrl').value = data.low_url || '';
+            document.getElementById('channelBackup1Url').value = data.backup1_url || '';
+            document.getElementById('channelBackup2Url').value = data.backup2_url || '';
+            document.getElementById('channelCancelBtn').style.display = 'inline-block';
+            document.querySelector('#channelsSection button[onclick="addOrUpdateChannel()"]').textContent = 'تحديث القناة';
+        }
+
+        function resetChannelForm() {
+            editingChannelKey = null;
+            document.getElementById('channelCategory').value = '';
+            document.getElementById('channelName').value = '';
+            document.getElementById('channelLogo').value = '';
+            document.getElementById('channelUrl').value = '';
+            document.getElementById('channelHdUrl').value = '';
+            document.getElementById('channelSdUrl').value = '';
+            document.getElementById('channelLowUrl').value = '';
+            document.getElementById('channelBackup1Url').value = '';
+            document.getElementById('channelBackup2Url').value = '';
+            document.getElementById('channelCancelBtn').style.display = 'none';
+            document.querySelector('#channelsSection button[onclick="addOrUpdateChannel()"]').textContent = 'إضافة القناة';
+        }
+
+
+
+
+        function editMatch(key, data) {
+            editingMatchKey = key;
+            document.getElementById('matchName').value = data.name;
+            document.getElementById('matchTime').value = data.time;
+            document.getElementById('matchDuration').value = data.duration_minutes || 120;
+            document.getElementById('matchCompetition').value = data.competition || data.tournament || '';
+            document.getElementById('matchChannelName').value = data.channel_name || '';
+            document.getElementById('matchCommentator').value = data.commentator || '';
+            document.getElementById('team1Logo').value = data.team1_logo || '';
+            document.getElementById('team2Logo').value = data.team2_logo || '';
+            document.getElementById('matchUrl').value = data.url;
+            document.getElementById('matchHdUrl').value = data.hd_url || '';
+            document.getElementById('matchSdUrl').value = data.sd_url || '';
+            document.getElementById('matchLowUrl').value = data.low_url || '';
+            document.getElementById('matchBackup1Url').value = data.backup1_url || '';
+            document.getElementById('matchBackup2Url').value = data.backup2_url || '';
+            document.getElementById('matchCancelBtn').style.display = 'inline-block';
+            document.querySelector('#matchesSection button[onclick="addOrUpdateMatch()"]').textContent = 'تحديث المباراة';
+        }
+
+        function resetMatchForm() {
+            editingMatchKey = null;
+            document.getElementById('matchName').value = '';
+            document.getElementById('matchTime').value = '';
+            document.getElementById('matchDuration').value = '120';
+            document.getElementById('matchCompetition').value = '';
+            document.getElementById('matchChannelName').value = '';
+            document.getElementById('matchCommentator').value = '';
+            document.getElementById('team1Logo').value = '';
+            document.getElementById('team2Logo').value = '';
+            document.getElementById('matchUrl').value = '';
+            document.getElementById('matchHdUrl').value = '';
+            document.getElementById('matchSdUrl').value = '';
+            document.getElementById('matchLowUrl').value = '';
+            document.getElementById('matchBackup1Url').value = '';
+            document.getElementById('matchBackup2Url').value = '';
+            document.getElementById('matchCancelBtn').style.display = 'none';
+            document.querySelector('#matchesSection button[onclick="addOrUpdateMatch()"]').textContent = 'إضافة المباراة';
+        }
+
+
+
+
+        function editNews(key, data) {
+            editingNewsKey = key;
+            document.getElementById('newsTitle').value = data.title;
+            document.getElementById('newsContent').value = data.content;
+            document.getElementById('newsImage').value = data.image;
+            document.getElementById('newsCancelBtn').style.display = 'inline-block';
+            document.querySelector('#newsSection button[onclick="addOrUpdateNews()"]').textContent = 'تحديث الخبر';
+        }
+
+        function resetNewsForm() {
+            editingNewsKey = null;
+            document.getElementById('newsTitle').value = '';
+            document.getElementById('newsContent').value = '';
+            document.getElementById('newsImage').value = '';
+            document.getElementById('newsCancelBtn').style.display = 'none';
+            document.querySelector('#newsSection button[onclick="addOrUpdateNews()"]').textContent = 'إضافة الخبر';
+        }
+
+
+        const SERVER_FIELDS = ['url', 'hd_url', 'sd_url', 'low_url', 'backup1_url', 'backup2_url'];
+        const SERVER_DB_NAMES = { url: 'primary', hd_url: 'hd', sd_url: 'sd', low_url: 'low', backup1_url: 'backup1', backup2_url: 'backup2' };
+
+        function check(res) {
+            if (res.error) throw res.error;
+            return res.data;
+        }
+
+        function pad(n) { return String(n).padStart(2, '0'); }
+
+        function toLocalInputValue(iso) {
+            if (!iso) return '';
+            const d = new Date(iso);
+            return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        }
+
+        function formatDisplayTime(iso) {
+            if (!iso) return '';
+            return new Date(iso).toLocaleString('ar-DZ', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+        }
+
+        function splitMatchName(name) {
+            const idx = name.indexOf(' ضد ');
+            if (idx === -1) return null;
+            return { home: name.slice(0, idx).trim(), away: name.slice(idx + 4).trim() };
+        }
+
+        function serversFromFields(fields) {
+            return SERVER_FIELDS
+                .filter(f => fields[f])
+                .map((f, i) => ({ server_name: SERVER_DB_NAMES[f], stream_url: fields[f], sort_order: i + 1, is_active: true }));
+        }
+
+        async function replaceChannelServers(channelId, fields) {
+            check(await sb.from('stream_servers').delete().eq('channel_id', channelId));
+            const rows = serversFromFields(fields).map(s => ({ ...s, channel_id: channelId }));
+            if (rows.length) check(await sb.from('stream_servers').insert(rows));
+        }
+
+        async function replaceMatchServers(matchId, fields) {
+            check(await sb.from('match_stream_servers').delete().eq('match_id', matchId));
+            const rows = serversFromFields(fields)
+                .filter(s => s.server_name !== 'primary')
+                .map(s => ({ ...s, match_id: matchId }));
+            if (rows.length) check(await sb.from('match_stream_servers').insert(rows));
+        }
+
+        async function fetchCategories() {
+            return check(await sb.from('categories').select('*').order('id'));
+        }
+
+        async function fetchChannelsWithServers() {
+            const channels = check(await sb.from('channels').select('*').order('id'));
+            if (!channels.length) return [];
+            const servers = check(await sb.from('stream_servers').select('*')
+                .in('channel_id', channels.map(c => c.id)).order('sort_order'));
+            return channels.map(c => {
+                const data = {
+                    category: c.category_id == null ? '' : String(c.category_id),
+                    name: c.name,
+                    logo: c.image_url || '',
+                };
+                SERVER_FIELDS.forEach(f => data[f] = '');
+                servers.filter(s => s.channel_id === c.id).forEach(s => {
+                    const field = SERVER_FIELDS.find(f => SERVER_DB_NAMES[f] === s.server_name);
+                    if (field) data[field] = s.stream_url;
+                });
+                return { key: String(c.id), data };
+            });
+        }
+
+        async function fetchMatchesWithServers() {
+            const matches = check(await sb.from('matches').select('*').order('match_time'));
+            if (!matches.length) return [];
+            const servers = check(await sb.from('match_stream_servers').select('*')
+                .in('match_id', matches.map(m => m.id)).order('sort_order'));
+            return matches.map(m => {
+                const data = {
+                    name: m.away_team ? `${m.home_team} ضد ${m.away_team}` : m.home_team,
+                    time: toLocalInputValue(m.starts_at || m.match_time),
+                    duration_minutes: m.duration_minutes || 120,
+                    competition: m.competition || m.tournament || '',
+                    channel_name: m.channel_name || '',
+                    commentator: m.commentator || '',
+                    team1_logo: m.home_logo || '',
+                    team2_logo: m.away_logo || '',
+                    url: m.stream_url || '',
+                };
+                SERVER_FIELDS.slice(1).forEach(f => data[f] = '');
+                servers.filter(s => s.match_id === m.id).forEach(s => {
+                    const field = SERVER_FIELDS.find(f => SERVER_DB_NAMES[f] === s.server_name);
+                    if (field && field !== 'url') data[field] = s.stream_url;
+                });
+                return { key: String(m.id), data, matchTime: m.match_time };
+            });
+        }
+
+        async function addOrUpdateCategory() {
+            const name = document.getElementById('categoryName').value.trim();
+            const image = document.getElementById('categoryImage').value.trim();
+            if (!name || !image) {
+                showError('يرجى إدخال اسم القسم ورابط الصورة');
+                return;
+            }
+
+            try {
+                if (editingCategoryKey) {
+                    check(await sb.from('categories').update({ name, image_url: image, is_published: true }).eq('id', editingCategoryKey));
+                    showError('تم تحديث القسم بنجاح');
+                } else {
+                    check(await sb.from('categories').insert({ name, image_url: image, is_published: true }));
+                    showError('تم إضافة القسم بنجاح');
+                }
+                resetCategoryForm();
+                loadCategories();
+                populateCategoryDropdowns();
+            } catch (error) {
+                console.error('Error adding/updating category:', error);
+                showError('خطأ في إضافة/تحديث القسم: ' + error.message);
+            }
+        }
+
+        async function loadCategories() {
+            const categoriesList = document.getElementById('categoriesList');
+            try {
+                const categories = await fetchCategories();
+                categoriesList.innerHTML = '';
+                if (categories.length) {
+                    categories.forEach(c => {
+                        const key = String(c.id);
+                        const div = document.createElement('div');
+                        div.className = 'list-item';
+                        div.innerHTML = `
+                            <span>${c.name}</span>
+                            <div>
+                                <button class="edit-btn" onclick="editCategory('${key}', '${c.name}', '${c.image_url}')">تعديل</button>
+                                <button class="delete-btn" onclick="deleteCategory('${key}')">حذف</button>
+                            </div>
+                        `;
+                        categoriesList.appendChild(div);
+                    });
+                } else {
+                    categoriesList.innerHTML = '<p style="text-align: center; color: #ff4444;">لا توجد أقسام</p>';
+                }
+            } catch (error) {
+                console.error('Error loading categories:', error);
+                categoriesList.innerHTML = '<p style="text-align: center; color: #ff4444;">خطأ في تحميل الأقسام</p>';
+            }
+        }
+
+        async function deleteCategory(key) {
+            if (confirm('هل أنت متأكد من حذف هذا القسم؟ سيؤدي ذلك إلى حذف جميع القنوات المرتبطة به.')) {
+                try {
+                    check(await sb.from('channels').delete().eq('category_id', key));
+                    check(await sb.from('categories').delete().eq('id', key));
+                    showError('تم حذف القسم والقنوات المرتبطة بنجاح');
+                    loadCategories();
+                    loadChannels();
+                    populateCategoryDropdowns();
+                } catch (error) {
+                    console.error('Error deleting category:', error);
+                    showError('خطأ في حذف القسم: ' + error.message);
+                }
+            }
+        }
+
+        async function populateCategoryDropdowns() {
+            const categoryDropdown = document.getElementById('channelCategory');
+            const categoryFilterDropdown = document.getElementById('channelCategoryFilter');
+            try {
+                const categories = await fetchCategories();
+                categoryDropdown.innerHTML = '<option value="">اختر قسم</option>';
+                categoryFilterDropdown.innerHTML = '<option value="">جميع الأقسام</option>';
+                categories.forEach(c => {
+                    const option = document.createElement('option');
+                    option.value = String(c.id);
+                    option.textContent = c.name;
+                    categoryDropdown.appendChild(option.cloneNode(true));
+                    categoryFilterDropdown.appendChild(option);
+                });
+            } catch (error) {
+                console.error('Error populating category dropdowns:', error);
+                showError('خطأ في تحميل الأقسام للقنوات');
+            }
+        }
+
+        async function addOrUpdateChannel() {
+            const category = document.getElementById('channelCategory').value;
+            const name = document.getElementById('channelName').value.trim();
+            const logo = document.getElementById('channelLogo').value.trim();
+            const url = document.getElementById('channelUrl').value.trim();
+            const hd_url = document.getElementById('channelHdUrl').value.trim();
+            const sd_url = document.getElementById('channelSdUrl').value.trim();
+            const low_url = document.getElementById('channelLowUrl').value.trim();
+            const backup1_url = document.getElementById('channelBackup1Url').value.trim();
+            const backup2_url = document.getElementById('channelBackup2Url').value.trim();
+
+            if (!category || !name || !logo || !url) {
+                showError('يرجى إدخال القسم، اسم القناة، شعار القناة، ورابط السيرفر الأساسي');
+                return;
+            }
+
+            const fields = { url, hd_url, sd_url, low_url, backup1_url, backup2_url };
+
+            try {
+                if (editingChannelKey) {
+                    check(await sb.from('channels').update({
+                        category_id: category,
+                        name,
+                        image_url: logo,
+                        is_published: true
+                    }).eq('id', editingChannelKey));
+                    await replaceChannelServers(editingChannelKey, fields);
+                    showError('تم تحديث القناة بنجاح');
+                } else {
+                    const channel = check(await sb.from('channels').insert({
+                        category_id: category,
+                        name,
+                        image_url: logo,
+                        is_published: true
+                    }).select('id').single());
+                    await replaceChannelServers(channel.id, fields);
+                    showError('تم إضافة القناة بنجاح');
+                }
+                resetChannelForm();
+                await loadChannels();
+            } catch (error) {
+                console.error('Error adding/updating channel:', error);
+                showError('خطأ في إضافة/تحديث القناة: ' + error.message);
+            }
+        }
+
+        async function loadChannels() {
+            const channelsList = document.getElementById('channelsList');
+            const categoryFilter = document.getElementById('channelCategoryFilter').value;
+            try {
+                const items = await fetchChannelsWithServers();
+                channelsList.innerHTML = '';
+                let hasChannels = false;
+                items.forEach(({ key, data }) => {
+                    if (!categoryFilter || data.category === categoryFilter) {
+                        hasChannels = true;
+                        const div = document.createElement('div');
+                        div.className = 'list-item';
+                        div.innerHTML = `
+                            <span>${data.name}</span>
+                            <div>
+                                <button class="edit-btn" onclick='editChannel("${key}", ${JSON.stringify(data).replace(/'/g, "\\'")})'>تعديل</button>
+                                <button class="delete-btn" onclick="deleteChannel('${key}')">حذف</button>
+                            </div>
+                        `;
+                        channelsList.appendChild(div);
+                    }
+                });
+                if (!hasChannels) {
+                    channelsList.innerHTML = '<p style="text-align: center; color: #ff4444;">لا توجد قنوات' + (categoryFilter ? ' في هذا القسم' : '') + '</p>';
+                }
+            } catch (error) {
+                console.error('Error loading channels:', error);
+                channelsList.innerHTML = '<p style="text-align: center; color: #ff4444;">خطأ في تحميل القنوات</p>';
+            }
+        }
+
+        async function deleteChannel(key) {
+            if (confirm('هل أنت متأكد من حذف هذه القناة؟')) {
+                try {
+                    check(await sb.from('channels').delete().eq('id', key));
+                    showError('تم حذف القناة بنجاح');
+                    loadChannels();
+                } catch (error) {
+                    console.error('Error deleting channel:', error);
+                    showError('خطأ في حذف القناة: ' + error.message);
+                }
+            }
+        }
+
+        async function addOrUpdateMatch() {
+            const name = document.getElementById('matchName').value.trim();
+            const time = document.getElementById('matchTime').value.trim();
+            const duration_minutes = Math.max(1, Math.min(300, Number(document.getElementById('matchDuration').value) || 120));
+            const competition = document.getElementById('matchCompetition').value.trim();
+            const channel_name = document.getElementById('matchChannelName').value.trim();
+            const commentator = document.getElementById('matchCommentator').value.trim();
+            const team1_logo = document.getElementById('team1Logo').value.trim();
+            const team2_logo = document.getElementById('team2Logo').value.trim();
+            const url = document.getElementById('matchUrl').value.trim();
+            const hd_url = document.getElementById('matchHdUrl').value.trim();
+            const sd_url = document.getElementById('matchSdUrl').value.trim();
+            const low_url = document.getElementById('matchLowUrl').value.trim();
+            const backup1_url = document.getElementById('matchBackup1Url').value.trim();
+            const backup2_url = document.getElementById('matchBackup2Url').value.trim();
+
+            if (!name || !time || !url) {
+                showError('يرجى إدخال اسم المباراة، وقت المباراة، ورابط السيرفر الأساسي');
+                return;
+            }
+
+            const teams = splitMatchName(name);
+            if (!teams || !teams.home || !teams.away) {
+                showError('اكتب اسم المباراة بالصيغة: الفريق الأول ضد الفريق الثاني');
+                return;
+            }
+
+            const matchTime = new Date(time);
+            if (isNaN(matchTime)) {
+                showError('وقت المباراة غير صحيح');
+                return;
+            }
+
+            const row = {
+                home_team: teams.home,
+                away_team: teams.away,
+                home_logo: team1_logo || null,
+                away_logo: team2_logo || null,
+                starts_at: matchTime.toISOString(),
+                match_time: matchTime.toISOString(),
+                duration_minutes,
+                competition,
+                channel_name,
+                commentator,
+                stream_url: url
+            };
+            const fields = { url, hd_url, sd_url, low_url, backup1_url, backup2_url };
+
+            try {
+                if (editingMatchKey) {
+                    check(await sb.from('matches').update(row).eq('id', editingMatchKey));
+                    await replaceMatchServers(editingMatchKey, fields);
+                    showSuccess('تم تحديث المباراة بنجاح');
+                } else {
+                    const match = check(await sb.from('matches').insert(row).select('id').single());
+                    await replaceMatchServers(match.id, fields);
+                    showSuccess('تم إضافة المباراة بنجاح');
+                }
+                resetMatchForm();
+                loadMatches();
+            } catch (error) {
+                console.error('Error adding/updating match:', error);
+                showError('خطأ في إضافة/تحديث المباراة: ' + error.message);
+            }
+        }
+
+        async function loadMatches() {
+            const matchesList = document.getElementById('matchesList');
+            try {
+                const items = await fetchMatchesWithServers();
+                matchesList.innerHTML = '';
+                if (items.length) {
+                    items.forEach(({ key, data, matchTime }) => {
+                        const div = document.createElement('div');
+                        div.className = 'list-item';
+                        div.innerHTML = `
+                            <span>${data.name} - ${formatDisplayTime(matchTime)}</span>
+                            <div>
+                                <button class="edit-btn" onclick='editMatch("${key}", ${JSON.stringify(data).replace(/'/g, "\\'")})'>تعديل</button>
+                                <button class="delete-btn" onclick="deleteMatch('${key}')">حذف</button>
+                            </div>
+                        `;
+                        matchesList.appendChild(div);
+                    });
+                } else {
+                    matchesList.innerHTML = '<p style="text-align: center; color: #ff4444;">لا توجد مباريات</p>';
+                }
+            } catch (error) {
+                console.error('Error loading matches:', error);
+                matchesList.innerHTML = '<p style="text-align: center; color: #ff4444;">خطأ في تحميل المباريات</p>';
+            }
+        }
+
+        async function deleteMatch(key) {
+            if (confirm('هل أنت متأكد من حذف هذه المباراة؟')) {
+                try {
+                    check(await sb.from('matches').delete().eq('id', key));
+                    showSuccess('تم حذف المباراة بنجاح');
+                    loadMatches();
+                } catch (error) {
+                    console.error('Error deleting match:', error);
+                    showError('خطأ في حذف المباراة: ' + error.message);
+                }
+            }
+        }
+
+        async function addOrUpdateNews() {
+            const title = document.getElementById('newsTitle').value.trim();
+            const content = document.getElementById('newsContent').value.trim();
+            const image = document.getElementById('newsImage').value.trim();
+
+            if (!title || !content || !image) {
+                showError('يرجى إدخال عنوان الخبر، نص الخبر، ورابط الصورة');
+                return;
+            }
+
+            try {
+                const newsData = {
+                    title,
+                    content,
+                    image_url: image,
+                    created_at: formatTimeCET(new Date())
+                };
+
+                if (editingNewsKey) {
+                    check(await sb.from('news').update(newsData).eq('id', editingNewsKey));
+                    showError('تم تحديث الخبر بنجاح');
+                } else {
+                    check(await sb.from('news').insert(newsData));
+                    showError('تم إضافة الخبر بنجاح');
+                }
+                resetNewsForm();
+                loadNews();
+            } catch (error) {
+                console.error('Error adding/updating news:', error);
+                showError('خطأ في إضافة/تحديث الخبر: ' + error.message);
+            }
+        }
+
+        async function loadNews() {
+            const newsList = document.getElementById('newsList');
+            try {
+                const items = check(await sb.from('news').select('*').order('created_at', { ascending: false }));
+                newsList.innerHTML = '';
+                if (items.length) {
+                    items.forEach(n => {
+                        const data = { key: String(n.id), title: n.title, content: n.content || '', image: n.image_url || '', created_at: n.created_at };
+                        const div = document.createElement('div');
+                        div.className = 'list-item';
+                        div.innerHTML = `
+                            <span>${data.title} - ${displayTimeCET(data.created_at)}</span>
+                            <div>
+                                <button class="edit-btn" onclick='editNews("${data.key}", ${JSON.stringify({ title: data.title, content: data.content, image: data.image }).replace(/'/g, "\\'")})'>تعديل</button>
+                                <button class="delete-btn" onclick="deleteNews('${data.key}')">حذف</button>
+                            </div>
+                        `;
+                        newsList.appendChild(div);
+                    });
+                } else {
+                    newsList.innerHTML = '<p style="text-align: center; color: #ff4444;">لا توجد أخبار</p>';
+                }
+            } catch (error) {
+                console.error('Error loading news:', error);
+                newsList.innerHTML = '<p style="text-align: center; color: #ff4444;">خطأ في تحميل الأخبار</p>';
+            }
+        }
+
+        async function deleteNews(key) {
+            if (confirm('هل أنت متأكد من حذف هذا الخبر؟')) {
+                try {
+                    check(await sb.from('news').delete().eq('id', key));
+                    showError('تم حذف الخبر بنجاح');
+                    loadNews();
+                } catch (error) {
+                    console.error('Error deleting news:', error);
+                    showError('خطأ في حذف الخبر: ' + error.message);
+                }
+            }
+        }
+
+        async function adminSignOut() {
+            if (adminMatchesRealtime) { await sb.removeChannel(adminMatchesRealtime); adminMatchesRealtime = null; }
+            await sb.auth.signOut();
+            document.getElementById('adminLoginForm').reset();
+            document.getElementById('loginMessage').textContent = 'تم تسجيل الخروج.';
+        }
+
+
+    </script>
+</body>
+</html>
